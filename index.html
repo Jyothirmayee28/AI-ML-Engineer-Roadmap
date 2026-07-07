@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Space+Grotesk:wght@400;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'IBM Plex Mono','Fira Code',monospace;background:#0a0a0f;color:#e2e8f0;min-height:100vh;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:#0a0a0f;}
+::-webkit-scrollbar-thumb{background:#334155;border-radius:2px;}
+.phase-btn{background:#0f172a;border:1px solid #1e293b;color:#94a3b8;padding:7px 12px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:500;transition:all 0.2s;white-space:nowrap;letter-spacing:0.03em;}
+.phase-btn:hover{border-color:#475569;color:#cbd5e1;}
+.mod-card{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:13px;cursor:pointer;transition:all 0.2s;margin-bottom:8px;}
+.mod-card:hover{border-color:#334155;background:#111827;}
+.topic-row{padding:9px 11px;border-radius:6px;cursor:pointer;transition:background 0.15s;display:flex;align-items:center;gap:8px;border:1px solid transparent;margin-bottom:3px;}
+.topic-row:hover{background:#1e293b;border-color:#334155;}
+.topic-row.open-row{background:#1e293b;border-color:#334155;}
+.chevron{transition:transform 0.2s;color:#475569;font-size:10px;display:inline-block;flex-shrink:0;}
+.chevron.open{transform:rotate(90deg);}
+.sub-list{background:#080b12;border-radius:0 0 6px 6px;padding-bottom:4px;margin-bottom:2px;}
+.sub-item{padding:6px 12px 6px 16px;font-size:12px;color:#94a3b8;display:flex;align-items:flex-start;gap:10px;line-height:1.6;}
+.sub-item.done{color:#475569;text-decoration:line-through;text-decoration-color:#334155;}
+.pill{display:inline-block;padding:2px 8px;border-radius:100px;font-size:10px;font-weight:500;letter-spacing:0.05em;}
+.tag{background:#1e293b;color:#64748b;border:1px solid #334155;padding:3px 9px;border-radius:4px;font-size:10px;letter-spacing:0.04em;}
+.project-box{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:12px 14px;margin-top:14px;font-size:12px;line-height:1.7;color:#c9d1d9;}
+.cert-box{background:#0d1117;border:1px solid #30363d;border-left:3px solid #f59e0b;border-radius:6px;padding:12px 14px;margin-top:8px;font-size:12px;color:#fcd34d;display:flex;align-items:flex-start;gap:8px;line-height:1.6;}
+.section-label{font-size:10px;color:#475569;letter-spacing:0.1em;margin-bottom:6px;font-weight:500;}
+.tag-cloud span{background:#0f172a;border:1px solid #1e293b;color:#64748b;padding:3px 8px;border-radius:4px;font-size:10px;line-height:1.5;display:inline-block;}
+
+/* Custom checkbox */
+.cb-wrap{display:flex;align-items:center;flex-shrink:0;cursor:pointer;margin-top:1px;}
+.cb-wrap input[type=checkbox]{display:none;}
+.cb-box{width:15px;height:15px;border-radius:3px;border:1.5px solid #334155;background:#0f172a;display:flex;align-items:center;justify-content:center;transition:all 0.15s;flex-shrink:0;}
+.cb-box.checked{background:var(--ph-color,#10b981);border-color:var(--ph-color,#10b981);}
+.cb-box.checked::after{content:'✓';font-size:9px;color:#fff;font-weight:700;line-height:1;}
+
+/* Topic-level checkbox */
+.topic-cb{width:16px;height:16px;border-radius:4px;border:1.5px solid #334155;background:#0a0a0f;display:flex;align-items:center;justify-content:center;transition:all 0.15s;flex-shrink:0;cursor:pointer;}
+.topic-cb.partial{background:#0a0a0f;border-color:var(--ph-color,#10b981);}
+.topic-cb.partial::after{content:'−';font-size:10px;color:var(--ph-color,#10b981);font-weight:700;line-height:1;}
+.topic-cb.full{background:var(--ph-color,#10b981);border-color:var(--ph-color,#10b981);}
+.topic-cb.full::after{content:'✓';font-size:10px;color:#fff;font-weight:700;line-height:1;}
+
+/* Mini progress bar */
+.mini-bar-bg{background:#1e293b;border-radius:100px;height:4px;flex:1;overflow:hidden;}
+.mini-bar-fill{height:100%;border-radius:100px;transition:width 0.3s;}
+
+/* Overall progress ring */
+.prog-ring{position:relative;display:inline-flex;align-items:center;justify-content:center;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const C = [
+  {phase:"Phase 1",title:"Programming & Maths Foundation",duration:"Months 1–2",color:"#0ea5e9",bg:"#0c4a6e",modules:[
+    {id:"1.1",title:"Python for AI/ML",topics:[
+      {n:"Python basics",s:["Variables, data types, operators","Conditionals & loops","Functions & lambda","List comprehensions","Exception handling","File I/O"]},
+      {n:"OOP in Python",s:["Classes & objects","Inheritance & polymorphism","Dunder methods","Decorators & generators"]},
+      {n:"NumPy",s:["Arrays & indexing","Broadcasting","Linear algebra ops","Random module"]},
+      {n:"Pandas",s:["DataFrames & Series","Data cleaning & missing values","GroupBy & aggregations","Merge & join","Time series handling"]},
+      {n:"Matplotlib & Seaborn",s:["Line, bar, scatter, histogram","Subplots & figure styling","Heatmaps & pair plots"]},
+    ],project:"Exploratory Data Analysis on a real dataset (IPL / Zomato / COVID) — published on GitHub",cert:"Python for Everybody – Coursera (University of Michigan)"},
+    {id:"1.2",title:"Mathematics for ML",topics:[
+      {n:"Linear Algebra",s:["Vectors & matrices","Matrix multiplication","Eigenvalues & eigenvectors","SVD (Singular Value Decomposition)","Dot products & norms"]},
+      {n:"Calculus",s:["Derivatives & partial derivatives","Chain rule","Gradients & gradient descent","Jacobians & Hessians"]},
+      {n:"Statistics & Probability",s:["Descriptive stats (mean, variance, std)","Distributions (Normal, Binomial, Poisson)","Bayes' theorem","Hypothesis testing","p-values, confidence intervals","Correlation & covariance"]},
+      {n:"Information Theory",s:["Entropy & cross-entropy","KL Divergence","Mutual information"]},
+    ],project:"Statistical analysis report on a real-world dataset with visualisations",cert:"Mathematics for Machine Learning – Coursera (Imperial College London)"},
+    {id:"1.3",title:"Data Engineering Basics",topics:[
+      {n:"SQL & Databases",s:["SELECT, WHERE, JOIN, GROUP BY","Subqueries & CTEs","Window functions","Indexing & query optimisation"]},
+      {n:"Data Pipelines",s:["ETL fundamentals","Data validation & cleaning","Working with APIs & JSON","Web scraping (BeautifulSoup, Scrapy)"]},
+    ],project:"Build an ETL pipeline that scrapes data and stores it in SQL",cert:"Google Data Analytics Certificate – Coursera"},
+  ]},
+  {phase:"Phase 2",title:"Classical Machine Learning",duration:"Months 2–4",color:"#8b5cf6",bg:"#3b0764",modules:[
+    {id:"2.1",title:"Core ML Algorithms",topics:[
+      {n:"Supervised Learning",s:["Linear Regression (gradient descent, regularisation)","Logistic Regression & sigmoid","Decision Trees & CART","Random Forests & bagging","Gradient Boosting, XGBoost, LightGBM","Support Vector Machines (SVM)","K-Nearest Neighbours (KNN)","Naive Bayes"]},
+      {n:"Unsupervised Learning",s:["K-Means clustering","DBSCAN","Hierarchical clustering","PCA (Principal Component Analysis)","t-SNE & UMAP for visualisation"]},
+      {n:"Dimensionality Reduction",s:["Feature selection methods","PCA deep dive","LDA (Linear Discriminant Analysis)"]},
+    ],project:"Customer churn prediction using XGBoost — with Streamlit dashboard",cert:"Machine Learning Specialization – Coursera (Andrew Ng / Stanford)"},
+    {id:"2.2",title:"Model Development & Evaluation",topics:[
+      {n:"Feature Engineering",s:["Encoding categorical variables (one-hot, label, target)","Feature scaling (StandardScaler, MinMax)","Handling imbalanced data (SMOTE, class weights)","Feature importance & selection"]},
+      {n:"Model Evaluation",s:["Train/val/test split & cross-validation","Confusion matrix, precision, recall, F1","ROC-AUC curve","MSE, RMSE, MAE","Learning curves & bias-variance tradeoff"]},
+      {n:"Hyperparameter Tuning",s:["Grid Search & Random Search","Bayesian Optimisation (Optuna)","Early stopping"]},
+      {n:"Scikit-learn Pipeline",s:["Pipeline API","ColumnTransformer","Custom transformers"]},
+    ],project:"End-to-end ML pipeline: house price prediction — deployed on Hugging Face Spaces",cert:"Applied Machine Learning in Python – Coursera (University of Michigan)"},
+  ]},
+  {phase:"Phase 3",title:"Deep Learning",duration:"Months 4–6",color:"#f59e0b",bg:"#78350f",modules:[
+    {id:"3.1",title:"Neural Networks & PyTorch",topics:[
+      {n:"Neural Network Fundamentals",s:["Perceptron & multi-layer perceptron","Activation functions (ReLU, sigmoid, tanh, GELU)","Forward & backward propagation","Vanishing/exploding gradients","Weight initialisation (He, Xavier)"]},
+      {n:"PyTorch",s:["Tensors & autograd","Dataset & DataLoader","nn.Module architecture","Optimisers (SGD, Adam, AdamW)","Training loops & validation","GPU training with CUDA","Saving & loading models"]},
+      {n:"Regularisation",s:["Dropout","Batch Normalisation","Layer Normalisation","L1/L2 regularisation","Data augmentation"]},
+    ],project:"Image classifier (CIFAR-10) trained from scratch in PyTorch",cert:"Deep Learning Specialization – Coursera (Andrew Ng)"},
+    {id:"3.2",title:"Computer Vision",topics:[
+      {n:"Convolutional Neural Networks",s:["Convolution, pooling, stride, padding","Classic architectures: VGG, ResNet, EfficientNet","Transfer learning & fine-tuning"]},
+      {n:"Object Detection",s:["YOLO (v5/v8)","Faster R-CNN","Feature Pyramid Networks"]},
+      {n:"Segmentation",s:["Semantic segmentation (U-Net)","Instance segmentation (Mask R-CNN)"]},
+      {n:"Vision Transformers",s:["ViT (Vision Transformer)","CLIP — vision-language alignment"]},
+    ],project:"Real-time face mask detection with YOLOv8 — deployed as a web app",cert:"TensorFlow Developer Certificate – Google (via Coursera)"},
+    {id:"3.3",title:"Recurrent Networks & Sequences",topics:[
+      {n:"RNNs & LSTMs",s:["Vanilla RNN & vanishing gradient","LSTM gates (forget, input, output)","GRU (Gated Recurrent Unit)","Bidirectional RNNs"]},
+      {n:"Sequence to Sequence",s:["Encoder-decoder architecture","Teacher forcing","Attention mechanism (Bahdanau)","Beam search decoding"]},
+      {n:"Time Series with DL",s:["Temporal Convolutional Networks (TCN)","WaveNet-style models"]},
+    ],project:"Stock price forecasting with LSTM — multi-step ahead prediction",cert:"Sequences, Time Series and Prediction – DeepLearning.AI (Coursera)"},
+  ]},
+  {phase:"Phase 4",title:"NLP & Transformers",duration:"Months 6–8",color:"#10b981",bg:"#064e3b",modules:[
+    {id:"4.1",title:"NLP Fundamentals",topics:[
+      {n:"Text Preprocessing",s:["Tokenisation (word, subword, character)","Stemming & lemmatisation","Stop word removal","Regular expressions for NLP","Bag of Words & TF-IDF"]},
+      {n:"Word Embeddings",s:["Word2Vec (Skip-gram, CBOW)","GloVe embeddings","FastText","Contextual vs static embeddings"]},
+      {n:"Classic NLP Tasks",s:["Text classification","Named Entity Recognition (NER)","POS tagging","Sentiment analysis","Text summarisation (extractive)"]},
+    ],project:"Fake news detector using TF-IDF + ML + BERT comparison",cert:"Natural Language Processing Specialization – DeepLearning.AI"},
+    {id:"4.2",title:"Transformer Architecture Deep Dive",topics:[
+      {n:"Attention Mechanism",s:["Self-attention (Query, Key, Value)","Scaled dot-product attention","Multi-head attention","Masked attention"]},
+      {n:"Transformer Architecture",s:["Positional encoding","Encoder & decoder blocks","Layer norm & residual connections","Feed-forward sublayers"]},
+      {n:"Pre-training Objectives",s:["Masked Language Modelling (BERT)","Causal Language Modelling (GPT)","Seq2Seq (T5, BART)"]},
+      {n:"Efficient Transformers",s:["Flash Attention","Sparse attention","Linear attention","Sliding window attention (Mistral)"]},
+    ],project:"Build a mini-GPT from scratch (nanoGPT style — Andrej Karpathy)",cert:"Attention Mechanism – DeepLearning.AI Short Course"},
+    {id:"4.3",title:"Hugging Face Ecosystem",topics:[
+      {n:"Transformers Library",s:["AutoModel, AutoTokenizer","Pipelines API","Model Hub — loading & pushing models"]},
+      {n:"Fine-tuning with Trainer API",s:["Dataset preparation with datasets library","TrainingArguments","Evaluate library & metrics","Model saving & versioning"]},
+      {n:"Tokenizers Library",s:["BPE, WordPiece tokenisation internals","Custom tokenisers"]},
+      {n:"Diffusers Library",s:["Stable Diffusion pipeline","Image generation & img2img","ControlNet basics"]},
+    ],project:"Fine-tune BERT for multi-class text classification on a domain-specific dataset",cert:"Hugging Face NLP Course (free, official)"},
+  ]},
+  {phase:"Phase 5",title:"LLMs & Generative AI",duration:"Months 8–10",color:"#f97316",bg:"#7c2d12",modules:[
+    {id:"5.1",title:"LLM Fundamentals",topics:[
+      {n:"LLM Architecture",s:["GPT family (GPT-2, GPT-3, GPT-4)","LLaMA, Mistral, Gemma, Phi-3","Mixture of Experts (MoE) — Mixtral","Context window & long-context models","Tokenisation (BPE, sentencepiece)","KV Cache"]},
+      {n:"Prompt Engineering",s:["Zero-shot & few-shot prompting","Chain-of-Thought (CoT)","Tree-of-Thought (ToT)","ReAct prompting","Self-consistency","Role prompting & system prompts","Prompt injection & jailbreak defence"]},
+      {n:"LLM APIs",s:["OpenAI API (chat, embeddings, vision)","Anthropic Claude API","Google Gemini API","Streaming responses","Function calling / tool use","Structured outputs (JSON mode)"]},
+    ],project:"Multi-model AI assistant that routes queries to different LLMs based on task type",cert:"ChatGPT Prompt Engineering for Developers – DeepLearning.AI (Andrew Ng)"},
+    {id:"5.2",title:"RAG (Retrieval-Augmented Generation)",topics:[
+      {n:"Embeddings & Vector Databases",s:["Text embeddings (OpenAI, sentence-transformers)","Cosine similarity & ANN search","FAISS — local vector search","Pinecone — managed vector DB","Weaviate, Qdrant, Chroma","Hybrid search (dense + sparse/BM25)"]},
+      {n:"RAG Pipeline Architecture",s:["Document loading & chunking strategies","Recursive character splitter","Semantic chunking","Embedding & indexing","Retrieval strategies (top-k, MMR)","Reranking (Cohere Rerank, cross-encoders)","Response generation with context"]},
+      {n:"Advanced RAG",s:["Hypothetical Document Embeddings (HyDE)","RAG fusion & multi-query retrieval","Parent document retriever","Self-RAG & CRAG","Contextual compression","Evaluation: RAGAS framework"]},
+      {n:"LangChain",s:["Chains & LCEL (LangChain Expression Language)","Document loaders & text splitters","Retrievers & vectorstores","Memory (ConversationBuffer, Summary)","LangChain callbacks & tracing (LangSmith)"]},
+      {n:"LlamaIndex",s:["Document indexing pipeline","Query engines & routers","Sub-question query engine","Knowledge graphs with LlamaIndex"]},
+    ],project:"Production RAG chatbot over PDF documents — LangChain + Pinecone + Streamlit",cert:"LangChain for LLM Application Development – DeepLearning.AI"},
+    {id:"5.3",title:"LLM Fine-tuning",topics:[
+      {n:"Fine-tuning Techniques",s:["Full fine-tuning vs parameter-efficient","LoRA (Low-Rank Adaptation)","QLoRA (Quantised LoRA)","Prefix tuning & prompt tuning","Adapters"]},
+      {n:"Tools & Frameworks",s:["Unsloth (fast QLoRA training)","Axolotl","TRL (Transformer Reinforcement Learning)","PEFT library (Hugging Face)"]},
+      {n:"RLHF & Alignment",s:["Reward modelling","PPO for LLM fine-tuning","DPO (Direct Preference Optimisation)","Constitutional AI basics"]},
+      {n:"Dataset Preparation",s:["Instruction tuning datasets","Chat template formatting (ChatML)","Data quality & filtering","Synthetic data generation"]},
+      {n:"Model Quantisation",s:["GPTQ quantisation","GGUF format (for llama.cpp)","AWQ","4-bit & 8-bit inference with bitsandbytes"]},
+    ],project:"Fine-tune Mistral-7B on a custom domain (medical QA / legal) using QLoRA — push to HF Hub",cert:"Finetuning Large Language Models – DeepLearning.AI"},
+    {id:"5.4",title:"AI Agents & Agentic Systems",topics:[
+      {n:"Agent Fundamentals",s:["ReAct agent loop (Reason + Act)","Tool/function calling","Planning & task decomposition","Memory types (short-term, long-term, episodic)"]},
+      {n:"Agent Frameworks",s:["LangChain Agents & AgentExecutor","LangGraph (stateful multi-step agents)","CrewAI (multi-agent teams)","AutoGen (Microsoft)","OpenAI Assistants API with tools"]},
+      {n:"Tools & Integrations",s:["Web search tools (Tavily, SerpAPI)","Code execution (Python REPL)","Database tools (SQL agent)","Browser automation tools","Email & calendar integrations"]},
+      {n:"Multi-agent Systems",s:["Orchestrator-worker pattern","Agent communication protocols","Debate & critique agents","Human-in-the-loop agents"]},
+      {n:"Agentic RAG",s:["Corrective RAG (CRAG)","Self-RAG with verification","Agentic document processing"]},
+    ],project:"Research agent that searches web, reads papers, summarises & generates report — using LangGraph",cert:"AI Agents in LangGraph – DeepLearning.AI"},
+  ]},
+  {phase:"Phase 6",title:"MLOps & Production",duration:"Months 10–12",color:"#ec4899",bg:"#831843",modules:[
+    {id:"6.1",title:"MLOps Fundamentals",topics:[
+      {n:"Experiment Tracking",s:["MLflow — tracking, models, registry","Weights & Biases (wandb)","Experiment comparison & reproducibility"]},
+      {n:"Data Versioning",s:["DVC (Data Version Control)","Data lineage tracking","Feature stores basics"]},
+      {n:"Model Registry & Versioning",s:["Model cards & documentation","Model versioning best practices","A/B testing models in production"]},
+      {n:"CI/CD for ML",s:["GitHub Actions for ML pipelines","Automated testing for ML code","Model validation before deployment"]},
+    ],project:"MLflow end-to-end pipeline — train, log, register, and serve a model with CI/CD",cert:"ML Engineering for Production (MLOps) Specialization – Coursera (DeepLearning.AI)"},
+    {id:"6.2",title:"Containerisation & Infrastructure",topics:[
+      {n:"Docker",s:["Images, containers, Dockerfile","Multi-stage builds","Docker Compose","Container networking & volumes"]},
+      {n:"Kubernetes (K8s)",s:["Pods, deployments, services","ConfigMaps & secrets","Horizontal Pod Autoscaling","Helm charts"]},
+      {n:"Cloud Platforms",s:["AWS SageMaker (training, endpoints)","Azure Machine Learning Studio","Google Vertex AI","GCP, AWS, Azure fundamentals"]},
+    ],project:"Dockerise an ML model and deploy on AWS SageMaker with auto-scaling",cert:"AWS Certified Machine Learning Engineer – Associate"},
+    {id:"6.3",title:"Model Serving & Monitoring",topics:[
+      {n:"Model Serving Frameworks",s:["FastAPI for ML APIs","BentoML","TorchServe","Triton Inference Server (NVIDIA)","vLLM for LLM serving","llama.cpp for edge deployment"]},
+      {n:"LLM Inference Optimisation",s:["Batching strategies","Speculative decoding","KV cache optimisation","FlashAttention-2","Quantisation for inference"]},
+      {n:"Monitoring & Observability",s:["Data drift detection (Evidently AI)","Model performance monitoring","Logging & alerting (Prometheus, Grafana)","LLM-specific monitoring (Langfuse)"]},
+    ],project:"Deploy LLM inference server with vLLM + FastAPI + Prometheus monitoring dashboard",cert:"Deploying Machine Learning Models in Production – Coursera (DeepLearning.AI)"},
+  ]},
+  {phase:"Phase 7",title:"Specialisations & Advanced",duration:"Month 12+",color:"#64748b",bg:"#1e293b",modules:[
+    {id:"7.1",title:"Multimodal AI",topics:[
+      {n:"Vision-Language Models",s:["CLIP & contrastive learning","LLaVA, GPT-4V, Gemini Vision","Image captioning & VQA"]},
+      {n:"Audio AI",s:["Whisper (ASR)","TTS models (XTTS, Coqui)","Audio embeddings"]},
+      {n:"Generative Models",s:["Stable Diffusion (text2image)","DALL-E 3 API","ControlNet & IP-Adapter","Video generation basics (Sora concepts)"]},
+    ],project:"Multimodal AI app: upload image + ask question → LLaVA answers + generates related image",cert:"Multimodal RAG: Chat with Videos – DeepLearning.AI"},
+    {id:"7.2",title:"Advanced LLM Topics",topics:[
+      {n:"LLM Evaluation",s:["BLEU, ROUGE, BERTScore","LLM-as-judge pattern","RAGAS for RAG evaluation","MT-Bench, MMLU, HumanEval","Red-teaming & safety evaluation"]},
+      {n:"LLM Safety & Ethics",s:["Hallucination detection & mitigation","Guardrails (NeMo Guardrails, Guardrails AI)","Bias detection & fairness","AI safety fundamentals"]},
+      {n:"Knowledge Graphs + LLMs",s:["GraphRAG (Microsoft)","Neo4j with LangChain","Entity extraction & linking"]},
+    ],project:"LLM evaluation framework comparing 5 models on a custom benchmark",cert:"Red Teaming LLM Applications – DeepLearning.AI"},
+    {id:"7.3",title:"Cloud AI Certifications",topics:[
+      {n:"AWS",s:["AWS Certified AI Practitioner","AWS ML Engineer Associate","AWS Generative AI Developer Professional"]},
+      {n:"Google Cloud",s:["Google Cloud Digital Leader","Professional ML Engineer","Vertex AI & Gemini API"]},
+      {n:"Azure",s:["Azure AI-900 Fundamentals","Azure AI Engineer Associate (AI-102)","Azure OpenAI Service"]},
+      {n:"NVIDIA",s:["NVIDIA DLI — Generative AI with LLMs","NVIDIA NCP-AAI Agentic AI Cert"]},
+    ],project:"Deploy a full AI product on cloud: RAG + Agent + monitoring + CI/CD pipeline",cert:"Google Professional ML Engineer OR AWS ML Engineer Associate"},
+  ]},
+];
+
+// --- State ---
+let activePhase = 0, activeModule = null, openTopics = {};
+// checked[subKey] = true/false  where subKey = "modId|topicIdx|subIdx"
+let checked = {};
+
+// Load from in-memory store (persists within session)
+try { const s = sessionStorage.getItem('ai_roadmap_checked'); if(s) checked = JSON.parse(s); } catch(e){}
+function save(){ try{ sessionStorage.setItem('ai_roadmap_checked', JSON.stringify(checked)); }catch(e){} }
+
+function subKey(modId, ti, si){ return `${modId}|${ti}|${si}`; }
+
+function totalSubs(){
+  let t=0; C.forEach(ph=>ph.modules.forEach(m=>m.topics.forEach(top=>t+=top.s.length))); return t;
+}
+function totalChecked(){
+  return Object.values(checked).filter(Boolean).length;
+}
+function phaseChecked(ph){
+  let done=0,total=0;
+  ph.modules.forEach(m=>m.topics.forEach((top,ti)=>top.s.forEach((_,si)=>{
+    total++; if(checked[subKey(m.id,ti,si)]) done++;
+  })));
+  return {done,total};
+}
+function moduleChecked(m){
+  let done=0,total=0;
+  m.topics.forEach((top,ti)=>top.s.forEach((_,si)=>{
+    total++; if(checked[subKey(m.id,ti,si)]) done++;
+  }));
+  return {done,total};
+}
+function topicChecked(modId, ti, top){
+  let done=0; top.s.forEach((_,si)=>{ if(checked[subKey(modId,ti,si)]) done++; });
+  return {done, total:top.s.length};
+}
+
+function toggleSub(modId,ti,si,e){
+  e.stopPropagation();
+  const k=subKey(modId,ti,si);
+  checked[k]=!checked[k];
+  save(); render();
+}
+function toggleTopic(modId, ti, top, e){
+  e.stopPropagation();
+  const allDone = top.s.every((_,si)=>checked[subKey(modId,ti,si)]);
+  top.s.forEach((_,si)=>{ checked[subKey(modId,ti,si)] = !allDone; });
+  save(); render();
+}
+function toggleTopicExpand(key){ openTopics[key]=!openTopics[key]; render(); }
+function switchPhase(i){ activePhase=i; activeModule=null; openTopics={}; render(); }
+function switchModule(i){ activeModule=i; openTopics={}; render(); }
+
+function pct(done,total){ return total===0?0:Math.round(done/total*100); }
+
+function miniBar(done,total,color){
+  const p=pct(done,total);
+  return `<div class="mini-bar-bg"><div class="mini-bar-fill" style="width:${p}%;background:${color};"></div></div>`;
+}
+
+function render(){
+  const ph=C[activePhase];
+  const grand={done:totalChecked(),total:totalSubs()};
+  const grandPct=pct(grand.done,grand.total);
+  const phStat=phaseChecked(ph);
+
+  document.getElementById('app').innerHTML=`
+  <div style="background:#0f172a;border-bottom:1px solid #1e293b;padding:18px 20px 14px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <div style="width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 5px #22c55e;"></div>
+          <span style="font-size:10px;color:#475569;letter-spacing:0.1em;font-weight:500;">COMPLETE CURRICULUM · 7 PHASES · 20 MODULES</span>
+        </div>
+        <h1 style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:#f8fafc;letter-spacing:-0.02em;line-height:1.2;">AI / ML / LLM Engineer Roadmap</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="text-align:right;">
+          <div style="font-size:22px;font-weight:700;color:#f8fafc;font-family:'Space Grotesk',sans-serif;line-height:1;">${grandPct}%</div>
+          <div style="font-size:10px;color:#475569;margin-top:1px;">${grand.done}/${grand.total} done</div>
+        </div>
+        <div style="position:relative;width:48px;height:48px;">
+          <svg width="48" height="48" viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="20" fill="none" stroke="#1e293b" stroke-width="4"/>
+            <circle cx="24" cy="24" r="20" fill="none" stroke="#22c55e" stroke-width="4"
+              stroke-dasharray="${2*Math.PI*20}" stroke-dashoffset="${2*Math.PI*20*(1-grandPct/100)}"
+              stroke-linecap="round" transform="rotate(-90 24 24)" style="transition:stroke-dashoffset 0.4s;"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:5px;align-items:center;">
+      ${C.map((p,i)=>{
+        const st=phaseChecked(p);
+        const done=st.done===st.total&&st.total>0;
+        return `<div title="${p.phase}: ${st.done}/${st.total}" style="height:4px;flex:1;border-radius:2px;background:${i<activePhase&&done?p.color:i===activePhase?p.color:'#1e293b'};opacity:${i<=activePhase?1:0.35};transition:all 0.3s;cursor:pointer;" onclick="switchPhase(${i})"></div>`
+      }).join('')}
+    </div>
+  </div>
+
+  <div style="display:flex;gap:5px;padding:10px 14px;overflow-x:auto;border-bottom:1px solid #1e293b;background:#0a0a0f;align-items:center;">
+    ${C.map((p,i)=>{
+      const st=phaseChecked(p);
+      return `<button class="phase-btn${activePhase===i?' active':''}" style="${activePhase===i?`color:${p.color};border-color:${p.color};`:''}" onclick="switchPhase(${i})">
+        <span style="opacity:0.6;margin-right:3px;">P${i+1}</span>${p.title.split(' ').slice(0,2).join(' ')}
+        ${st.done>0?`<span style="margin-left:5px;background:${p.color}22;color:${p.color};padding:1px 5px;border-radius:3px;font-size:9px;">${pct(st.done,st.total)}%</span>`:''}
+      </button>`
+    }).join('')}
+  </div>
+
+  <div style="display:flex;height:calc(100vh - 185px);min-height:400px;">
+    <!-- Module sidebar -->
+    <div style="width:240px;min-width:240px;border-right:1px solid #1e293b;padding:12px 10px;overflow-y:auto;background:#080b12;">
+      <div style="margin-bottom:10px;">
+        <span style="font-size:10px;color:#475569;letter-spacing:0.08em;font-weight:500;">${ph.phase} · ${ph.duration}</span>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:${ph.color};margin-top:3px;line-height:1.3;">${ph.title}</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:6px;">${miniBar(phStat.done,phStat.total,ph.color)}<span style="font-size:10px;color:#475569;white-space:nowrap;">${phStat.done}/${phStat.total}</span></div>
+      </div>
+      ${ph.modules.map((m,mi)=>{
+        const ms=moduleChecked(m);
+        const isActive=activeModule===mi;
+        return `<div class="mod-card${isActive?' active':''}" style="${isActive?`border-color:${ph.color};background:#111827;`:''}" onclick="switchModule(${mi})">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            <span class="pill" style="background:${ph.bg};color:${ph.color};border:1px solid ${ph.color}44;font-size:10px;">${m.id}</span>
+            ${ms.done===ms.total&&ms.total>0?`<span style="font-size:11px;">✅</span>`:''}
+          </div>
+          <div style="font-size:12px;font-weight:500;color:${isActive?'#f1f5f9':'#94a3b8'};line-height:1.4;margin-bottom:6px;">${m.title}</div>
+          <div style="display:flex;align-items:center;gap:6px;">${miniBar(ms.done,ms.total,ph.color)}<span style="font-size:10px;color:${ph.color};white-space:nowrap;font-weight:500;">${pct(ms.done,ms.total)}%</span></div>
+        </div>`
+      }).join('')}
+    </div>
+
+    <!-- Topic detail -->
+    <div style="flex:1;overflow-y:auto;padding:16px 18px;">
+      ${activeModule===null ? `
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#334155;text-align:center;padding:40px;">
+          <div style="font-size:30px;margin-bottom:10px;">←</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:15px;color:#475569;">Select a module on the left</div>
+          <div style="font-size:11px;color:#334155;margin-top:5px;">Tick sub-topics as you complete them</div>
+        </div>
+      ` : renderModule(ph, ph.modules[activeModule])}
+    </div>
+  </div>`;
+}
+
+function renderModule(ph, m){
+  const ms = moduleChecked(m);
+  const allSubs = m.topics.flatMap(t=>t.s);
+
+  return `
+    <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #1e293b;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+        <span class="pill" style="background:${ph.bg};color:${ph.color};border:1px solid ${ph.color}44;font-size:11px;">Module ${m.id}</span>
+        <span class="tag">${m.topics.length} topics</span>
+        <span class="tag">${allSubs.length} sub-topics</span>
+        <span class="tag" style="color:${ph.color};border-color:${ph.color}44;">${ms.done}/${ms.total} complete</span>
+      </div>
+      <h2 style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:#f8fafc;line-height:1.3;margin-bottom:8px;">${m.title}</h2>
+      <div style="display:flex;align-items:center;gap:8px;">${miniBar(ms.done,ms.total,ph.color)}<span style="font-size:11px;color:${ph.color};font-weight:600;">${pct(ms.done,ms.total)}%</span></div>
+    </div>
+
+    <div class="section-label">TOPICS & SUB-TOPICS</div>
+    ${m.topics.map((t,ti)=>{
+      const key=`${m.id}-${ti}`;
+      const open=openTopics[key];
+      const ts=topicChecked(m.id,ti,t);
+      const cbClass = ts.done===0?'':'topic-cb '+(ts.done===ts.total?'full':'partial');
+
+      return `<div style="margin-bottom:3px;">
+        <div class="topic-row${open?' open-row':''}" onclick="toggleTopicExpand('${key}')">
+          <span class="chevron${open?' open':''}">▶</span>
+          <!-- topic-level checkbox: click toggles all subs -->
+          <div class="topic-cb ${ts.done===0?'':ts.done===ts.total?'full':'partial'}"
+            style="--ph-color:${ph.color};"
+            onclick="toggleTopic('${m.id}',${ti},C[${activePhase}].modules[${activeModule}].topics[${ti}],event)"
+            title="${ts.done===ts.total?'Mark all incomplete':'Mark all complete'}">
+          </div>
+          <span style="font-size:13px;color:${ts.done===ts.total&&ts.total>0?ph.color:open?'#f1f5f9':'#cbd5e1'};flex:1;font-weight:${open?500:400};${ts.done===ts.total&&ts.total>0?'text-decoration:line-through;text-decoration-color:#334155;':''}">${t.n}</span>
+          <span class="tag" style="font-size:9px;">${ts.done}/${ts.total}</span>
+        </div>
+        ${open?`<div class="sub-list">
+          ${t.s.map((s,si)=>{
+            const k=subKey(m.id,ti,si);
+            const done=!!checked[k];
+            return `<div class="sub-item${done?' done':''}">
+              <div class="cb-wrap" onclick="toggleSub('${m.id}',${ti},${si},event)" title="${done?'Mark incomplete':'Mark complete'}">
+                <div class="cb-box${done?' checked':''}" style="--ph-color:${ph.color};"></div>
+              </div>
+              <span style="cursor:pointer;${done?'color:#475569;':''}" onclick="toggleSub('${m.id}',${ti},${si},event)">${s}</span>
+            </div>`
+          }).join('')}
+        </div>`:''}
+      </div>`
+    }).join('')}
+
+    <div class="section-label" style="margin-top:18px;">PROJECT</div>
+    <div class="project-box" style="border-left:3px solid ${ph.color};">
+      <div style="font-size:10px;color:${ph.color};font-weight:600;margin-bottom:5px;letter-spacing:0.05em;">🚀 HANDS-ON PROJECT</div>
+      ${m.project}
+    </div>
+
+    <div class="section-label" style="margin-top:14px;">CERTIFICATION</div>
+    <div class="cert-box">
+      <span style="font-size:14px;">🏅</span>
+      <div>
+        <div style="font-size:10px;color:#78716c;margin-bottom:3px;letter-spacing:0.05em;">RECOMMENDED CERT</div>
+        ${m.cert}
+      </div>
+    </div>
+
+    <div style="margin-top:18px;padding:13px 14px;background:#080b12;border:1px solid #1e293b;border-radius:8px;">
+      <div class="section-label" style="margin-bottom:8px;">ALL SUB-TOPICS AT A GLANCE</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        ${allSubs.map((s,i)=>{
+          const ti=m.topics.findIndex(t=>t.s.includes(s));
+          const si=m.topics[ti].s.indexOf(s);
+          const done=!!checked[subKey(m.id,ti,si)];
+          return `<span style="background:${done?ph.color+'22':'#0f172a'};border:1px solid ${done?ph.color+'55':'#1e293b'};color:${done?ph.color:'#64748b'};padding:3px 8px;border-radius:4px;font-size:10px;line-height:1.5;${done?'text-decoration:line-through;':''}">${s}</span>`
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+render();
+</script>
+</body>
+</html>
